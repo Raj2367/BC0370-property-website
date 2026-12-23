@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { getCachedAvailableProperties } from "@/lib/property-service";
 
@@ -68,26 +69,42 @@ async function PropertyList() {
         </p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {properties.map((property) => (
+          {properties.map((property, index) => {
+            const imageIndex = (index % 8) + 1;
+            const imageSrc = `/properties/property-0${imageIndex}.webp`;
+            return (
             <li
               key={property.id}
-              className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              className="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
             >
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-                {property.title}
-              </h2>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">{property.city}</p>
-              <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-                {formatPrice(property.price)}
-              </p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                {property.bedrooms} {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
-              </p>
-              {property.description ? (
-                <p className="text-sm text-zinc-700 dark:text-zinc-300">{property.description}</p>
-              ) : null}
+              <div className="relative h-48 w-full overflow-hidden rounded-t-lg">
+                <Image
+                  src={imageSrc}
+                  alt={property.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover"
+                  priority={index === 0}
+                />
+              </div>
+              <div className="flex flex-col gap-2 p-5">
+                <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                  {property.title}
+                </h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">{property.city}</p>
+                <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                  {formatPrice(property.price)}
+                </p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {property.bedrooms} {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
+                </p>
+                {property.description ? (
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300">{property.description}</p>
+                ) : null}
+              </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>
