@@ -20,7 +20,8 @@ This is a scenario-provided figure, not a locally reproduced measurement.
 | Metric | Value | Source |
 |--------|-------|--------|
 | Page load time | Not measured | — |
-| Database queries for 40 flats | Not measured | — |
+| Database queries for 40 flats | 41 total (1 initial query + 40 individual property queries) | Locally reproduced N+1 baseline via scripts/baseline-n-plus-one.ts |
+| N+1 baseline execution time | ~51 ms | Locally reproduced via scripts/baseline-n-plus-one.ts; environment-specific result |
 | Time to remove sold property from cache | Not measured | — |
 | Time to display changed property details | Not measured | — |
 
