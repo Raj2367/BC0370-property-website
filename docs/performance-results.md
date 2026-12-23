@@ -38,4 +38,5 @@
 ## Limitations
 - No Lighthouse or Core Web Vitals scores captured (tooling unavailable).
 - Timings are single-run, local Docker environment; not production-grade benchmarks.
-- Milestone 6 changes (src/app/page.tsx, public/properties/) remain uncommitted.
+- Milestone 6 is committed as a7534a4, Milestone 7 as 597d8be, and this performance report as 6d6094e.
+- The original PNG files remain untracked local source assets (public/properties/property-0X.png).
