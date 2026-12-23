@@ -26,3 +26,29 @@ export async function getAvailableProperties(limit = 40): Promise<Property[]> {
 
   return result.rows;
 }
+
+export async function getPropertyById(id: string): Promise<Property | null> {
+  const result = await pool.query<Property>(
+    `SELECT id, title, description, city, price, bedrooms, status, image_url, created_at, updated_at
+     FROM properties
+     WHERE id = $1`,
+    [id]
+  );
+
+  return result.rows[0] ?? null;
+}
+
+export async function updatePropertyStatus(
+  id: string,
+  status: "available" | "sold"
+): Promise<Property | null> {
+  const result = await pool.query<Property>(
+    `UPDATE properties
+     SET status = $2, updated_at = NOW()
+     WHERE id = $1
+     RETURNING id, title, description, city, price, bedrooms, status, image_url, created_at, updated_at`,
+    [id, status]
+  );
+
+  return result.rows[0] ?? null;
+}

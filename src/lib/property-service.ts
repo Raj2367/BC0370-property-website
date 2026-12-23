@@ -1,5 +1,5 @@
 import { redis } from "./redis";
-import { getAvailableProperties, Property } from "./property-repository";
+import { getAvailableProperties, getPropertyById, updatePropertyStatus as updatePropertyStatusInDb, Property } from "./property-repository";
 
 // TTL of 8 seconds leaves a safety margin below the assignment's 10-second
 // freshness requirement for sold/changed properties.
@@ -36,6 +36,27 @@ function restoreDates(properties: CachedProperty[]): Property[] {
   }));
 }
 
+export async function invalidateAvailablePropertiesCache(): Promise<void> {
+  try {
+    await ensureRedisConnected();
+
+    let cursor = "0";
+    do {
+      const reply = await redis.scan(cursor, {
+        MATCH: `${CACHE_KEY_PREFIX}:*`,
+        COUNT: 100,
+      });
+      cursor = reply.cursor;
+      if (reply.keys.length > 0) {
+        await redis.del(reply.keys);
+      }
+    } while (cursor !== "0");
+  } catch (err) {
+    console.error("Redis cache invalidation failed:", err);
+    throw err;
+  }
+}
+
 export async function getCachedAvailableProperties(limit = 40): Promise<Property[]> {
   const key = buildAvailablePropertiesCacheKey(limit);
 
@@ -68,4 +89,26 @@ export async function getCachedAvailableProperties(limit = 40): Promise<Property
   }
 
   return properties;
+}
+
+export async function updatePropertyStatus(
+  id: string,
+  newStatus: "available" | "sold"
+): Promise<Property | null> {
+  const current = await getPropertyById(id);
+  if (!current) return null;
+
+  if (current.status === newStatus) {
+    return current;
+  }
+
+  const updated = await updatePropertyStatusInDb(id, newStatus);
+
+  try {
+    await invalidateAvailablePropertiesCache();
+  } catch (err) {
+    console.error("Cache invalidation failed after property status update:", err);
+  }
+
+  return updated;
 }
