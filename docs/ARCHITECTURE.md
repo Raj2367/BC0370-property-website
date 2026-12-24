@@ -1,49 +1,43 @@
 # ARCHITECTURE
 
-## Planned vs implemented
-
-This document describes the planned architecture. No application source code is implemented yet. All items below are planned unless explicitly marked as implemented (none are implemented at this stage).
-
 ## Components
 
 - Next.js App Router (TypeScript, React) — UI and page routing, server rendering
-- Next.js Node.js runtime route handlers — backend operations
+- Next.js Node.js runtime — page server components
 - PostgreSQL — property records
 - Redis — short-lived listing cache
-- Jest — automated tests
-- Docker Compose — PostgreSQL and Redis (planned)
+- Docker Compose — PostgreSQL and Redis
+- Tailwind CSS — styling
 
 ## Responsibilities
 
-- Next.js App Router: server-render listing and property pages; deliver responsive images
-- Route handlers: create, update, and mark properties as sold
+- Next.js App Router: server-render listing page; deliver responsive images
 - PostgreSQL: store synthetic property records
-- Redis: cache listing pages with short TTL
-- Cache invalidation: central function called after every property update/sale database transaction succeeds to purge affected listing cache keys
-- Images: responsive/optimized image component serving device-appropriate sizes
-- Jest: test listings query count and cache invalidation behavior
+- Redis: cache listing pages with 8-second TTL
+- Cache invalidation: centralized function called after property status update to purge affected listing cache keys
+- Images: next/image serving WebP assets with device-appropriate sizes
 
 ## Data flow — Redis cache-aside
 
 1. User requests listings page
-2. Application checks Redis for a cached listing result
-3. On a cache hit, return the cached data and render
-4. On a cache miss, query PostgreSQL with a single joined/eager-loaded query
-5. Cache the result in Redis with a short TTL, then render
+2. Application checks Redis for a cached listing result (properties:available:{limit})
+3. On a cache hit, return cached data and render
+4. On a cache miss, query PostgreSQL with a single query
+5. Cache the result in Redis with 8-second TTL, then render
+6. Redis failures fall through to PostgreSQL
 
 ## Cache invalidation strategy
 
-- A centralized invalidation function is invoked on every property update or sale
-- Selling a property removes it from active listings; updating a property refreshes its latest information
-- Both operations invalidate affected listing cache keys only after the database transaction succeeds
-- A short Redis TTL serves as a fallback if invalidation fails; this does not guarantee immediate invalidation without measured evidence
+- updatePropertyStatus compares current status; same status is a no-op
+- On status change, update DB then invalidate via SCAN MATCH properties:available:*
+- Both available→sold and sold→available transitions invalidate cache
+- Redis invalidation failure is logged; DB update preserved
 
 ## Key design decisions
 
-- Next.js App Router with Node.js runtime route handlers for backend operations
-- Next.js server rendering for listing and property pages
-- Responsive image delivery matched to device size
-- Single query (joined/eager load) to eliminate the N+1 problem
+- Next.js App Router with server components
+- next/image with responsive sizes for WebP assets
+- Single query (WHERE status='available') to eliminate N+1
 - Centralized invalidation rather than per-page TTL reliance
 - Synthetic property data only
 - Docker Compose for local PostgreSQL and Redis

@@ -8,10 +8,10 @@
 | 2. Scaffold and data | DONE |
 | 3. Reproducible baseline demonstration | PARTIAL |
 | 4. Database and cache layer | DONE |
-| 5. Listings page with N+1 fix | NOT STARTED |
-| 6. Images | NOT STARTED |
-| 7. Cache invalidation | NOT STARTED |
-| 8. Tests and measurements | NOT STARTED |
+| 5. Listings page with N+1 fix | DONE |
+| 6. Images | DONE |
+| 7. Cache invalidation | DONE |
+| 8. Tests and measurements | PARTIAL |
 
 ### Milestone 1 — Documentation and repository initialization
 DONE. Documentation and repository initialization committed and pushed.
@@ -23,19 +23,27 @@ DONE. Next.js scaffold, Docker Compose, PostgreSQL schema and synthetic seed dat
 PARTIAL.
 - N+1 baseline script implemented and verified: 41 queries for 40 properties.
 - Local baseline execution time: approximately 51 ms.
-- Stale-cache baseline pending.
-- Oversized-image baseline pending.
-- Page-load timing baseline pending.
+- Stale-cache and oversized-image baselines not separately measured.
+- Page-load timing baseline not measured.
 
 ### Milestone 4 — Database and cache layer
-DONE (implementation and verification complete; milestone commit pending).
-- Reusable PostgreSQL connection pool implemented and verified.
-- PostgreSQL connectivity verified.
-- Reusable Redis client implemented and verified.
-- Redis connectivity verified.
-- Property repository retrieves 40 available properties using one SQL query.
-- Redis cache-aside implemented with an 8-second TTL.
+DONE.
+- Reusable PostgreSQL connection pool and Redis client implemented.
+- Property repository retrieves available properties with one SQL query.
+- Redis cache-aside implemented with 8-second TTL.
 - Cache miss, cache hit, TTL, Redis failure fallback and malformed JSON recovery verified.
-- TypeScript, lint and production build passed.
 
-Remaining milestones have not started.
+### Milestone 5 — Listings page with N+1 fix
+DONE. Server-rendered listing page uses getAvailableProperties (single query).
+
+### Milestone 6 — Images
+DONE. Eight WebP assets integrated via next/image with responsive sizes.
+
+### Milestone 7 — Cache invalidation
+DONE. updatePropertyStatus with SCAN-based invalidation; same-status no-op; Redis failure handling.
+
+### Milestone 8 — Tests and measurements
+PARTIAL.
+- Verification scripts (baseline-n-plus-one, test-cache-invalidation, test-property-cache, test-property-repository, test-db-connection, test-redis-connection) implemented and run against local Docker services.
+- performance-results.md recorded with measured database, cache, invalidation, and image results.
+- Automated Jest tests not configured (no test script, no Jest dependency).

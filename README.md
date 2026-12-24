@@ -1,30 +1,45 @@
 # BC0370 – Property Website
 
-One-day FDE bootcamp demonstration project. A property listing website built with Next.js, React, TypeScript, Node.js, PostgreSQL, Redis, and Jest.
+A property listing website built with Next.js, React, TypeScript, Node.js, PostgreSQL, Redis, and Tailwind CSS. Demonstrates N+1 query elimination, Redis cache-aside with invalidation, and responsive WebP image delivery.
 
 ## Status
 
-Documentation has been created. Application implementation has not started. No source code, dependencies, Docker files, or Git history exist yet. See PROJECT_PLAN.md and PROGRESS.md for milestones.
+Implementation complete and pushed to GitHub (main). See PROGRESS.md and PROJECT_PLAN.md.
 
-## Planned features
+## Features
 
-- Browse property listings (synthetic data only)
-- Responsive, optimized images served per device size
-- Cached listing pages via Redis
-- Centralized cache invalidation when a property is sold or changed
-- Backend route handlers using Next.js Node.js runtime
+- Browse available property listings (synthetic data only)
+- Server-rendered listing page with single-query data fetch (no N+1)
+- Redis cache-aside with 8-second TTL and SCAN-based invalidation
+- Responsive WebP images served per device size
+- Graceful fallback when Redis is unavailable
 
 ## Technology stack
 
-- Next.js App Router (TypeScript, React)
-- PostgreSQL — property records
-- Redis — short-lived listing cache
-- Jest — automated tests
-- Docker Compose — PostgreSQL and Redis (planned)
+- Next.js 16.5.3 App Router (TypeScript, React 19, Turbopack)
+- PostgreSQL 16 (Docker Compose) — property records
+- Redis 7 (Docker Compose) — short-lived listing cache
+- Tailwind CSS 4
+- ESLint
 
-## Setup (future)
+## Project structure
 
-Setup commands will be added once the project is implemented. Do not run commands that are not implemented in this repository.
+- src/app — App Router pages and layout
+- src/lib — db, redis, property-repository, property-service
+- db — schema.sql, seed.sql
+- scripts — baseline and verification scripts
+- docs — requirements, architecture, measurements, performance results
+- public/properties — WebP assets (PNG sources untracked)
+
+## Setup and execution
+
+1. Copy .env.example to .env and set POSTGRES_PASSWORD.
+2. Start services: docker compose up -d
+3. Install dependencies: npm install
+4. Run dev server: npm run dev
+5. Build: npm run build
+6. Lint: npm run lint
+7. Seed database: apply db/schema.sql and db/seed.sql
 
 ## Data policy
 

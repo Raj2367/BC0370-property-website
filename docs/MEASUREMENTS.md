@@ -19,27 +19,19 @@ This is a scenario-provided figure, not a locally reproduced measurement.
 
 | Metric | Value | Source |
 |--------|-------|--------|
+| Database queries for 40 flats | 41 total (1 initial + 40 individual) | scripts/baseline-n-plus-one.ts |
+| N+1 baseline execution time | ~51 ms | scripts/baseline-n-plus-one.ts (environment-specific) |
 | Page load time | Not measured | — |
-| Database queries for 40 flats | 41 total (1 initial query + 40 individual property queries) | Locally reproduced N+1 baseline via scripts/baseline-n-plus-one.ts |
-| N+1 baseline execution time | ~51 ms | Locally reproduced via scripts/baseline-n-plus-one.ts; environment-specific result |
-| Time to remove sold property from cache | Not measured | — |
-| Time to display changed property details | Not measured | — |
 
-## Test conditions (to be applied when measuring)
-
-- Property count: 40 flats
-- Device/network profile: to be defined (desktop and small mobile)
-- Cache state: cold and warm
-- Repetitions: to be defined
-- Measurement method: to be defined
-
-## Optimized results (to be filled in during testing)
+## Optimized results
 
 | Metric | Value | Target | Met? |
 |--------|-------|--------|------|
-| Page load time | Not measured | under 2.5 seconds | — |
-| Database queries for 40 flats | Not measured | ~1 | — |
-| Time to remove sold property from cache | Not measured | within 10 seconds | — |
-| Time to display changed property details | Not measured | within 10 seconds | — |
+| Database queries for 40 flats | 1 | ~1 | Yes |
+| Cache miss fetch (40 properties) | 36.33 ms | — | — |
+| Cache hit fetch | 1.73 ms (0 PG queries) | — | — |
+| Available→sold invalidation total | 14.95 ms | within 10 s | Yes |
+| Image size reduction | 95.28% (19.36 MB → 0.91 MB) | — | — |
+| Page load time (browser) | Not measured | under 2.5 s | Unverified |
 
-No measured results are recorded yet. Do not invent results; fill in during implementation testing.
+Server-side timings only; no browser/Lighthouse measurement available.
