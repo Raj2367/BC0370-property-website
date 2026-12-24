@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { getCachedAvailableProperties } from "@/lib/property-service";
+import { PropertyActions } from "./PropertyActions";
 
 // Format a NUMERIC string using Indian number grouping (en-IN) and INR
 // currency formatting. Operates on the string directly so the underlying
@@ -26,6 +27,24 @@ function formatPrice(price: string): string {
   // Strip trailing zeros from the fraction; omit decimals for whole numbers.
   const fraction = frac.replace(/0+$/, "");
   return fraction ? `₹${grouped}.${fraction}` : `₹${grouped}`;
+}
+
+const ALLOWED_IMAGE_PREFIX = "/properties/";
+const ALLOWED_IMAGE_SUFFIX = ".webp";
+const DEFAULT_IMAGE = "/properties/property-01.webp";
+
+function resolveImageUrl(imageUrl: string | null): string {
+  if (!imageUrl || typeof imageUrl !== "string") {
+    return DEFAULT_IMAGE;
+  }
+  if (
+    imageUrl.startsWith(ALLOWED_IMAGE_PREFIX) &&
+    imageUrl.endsWith(ALLOWED_IMAGE_SUFFIX) &&
+    imageUrl.length > ALLOWED_IMAGE_PREFIX.length + ALLOWED_IMAGE_SUFFIX.length
+  ) {
+    return imageUrl;
+  }
+  return DEFAULT_IMAGE;
 }
 
 async function PropertyList() {
@@ -70,8 +89,7 @@ async function PropertyList() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {properties.map((property, index) => {
-            const imageIndex = (index % 8) + 1;
-            const imageSrc = `/properties/property-0${imageIndex}.webp`;
+            const imageSrc = resolveImageUrl(property.image_url);
             return (
             <li
               key={property.id}
@@ -85,6 +103,7 @@ async function PropertyList() {
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
                   priority={index === 0}
+                  loading={index === 0 ? "eager" : "lazy"}
                 />
               </div>
               <div className="flex flex-col gap-2 p-5">
@@ -101,6 +120,11 @@ async function PropertyList() {
                 {property.description ? (
                   <p className="text-sm text-zinc-700 dark:text-zinc-300">{property.description}</p>
                 ) : null}
+                <PropertyActions
+                  id={property.id}
+                  price={property.price}
+                  status={property.status}
+                />
               </div>
             </li>
             );
