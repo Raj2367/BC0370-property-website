@@ -13,6 +13,8 @@ Implementation complete and pushed to GitHub (main). See PROGRESS.md and PROJECT
 - Redis cache-aside with 8-second TTL and SCAN-based invalidation
 - Responsive WebP images served per device size
 - Graceful fallback when Redis is unavailable
+- PATCH /api/properties/[id] to update property fields (title, description, city, price, bedrooms, status, image_url)
+- Automated Jest regression tests for property service cache invalidation
 
 ## Technology stack
 
@@ -25,7 +27,9 @@ Implementation complete and pushed to GitHub (main). See PROGRESS.md and PROJECT
 ## Project structure
 
 - src/app — App Router pages and layout
+- src/app/api/properties/[id] — PATCH property update route
 - src/lib — db, redis, property-repository, property-service
+- src/lib/__tests__ — Jest regression tests
 - db — schema.sql, seed.sql
 - scripts — baseline and verification scripts
 - docs — requirements, architecture, measurements, performance results
@@ -39,7 +43,8 @@ Implementation complete and pushed to GitHub (main). See PROGRESS.md and PROJECT
 4. Run dev server: npm run dev
 5. Build: npm run build
 6. Lint: npm run lint
-7. Seed database: apply db/schema.sql and db/seed.sql
+7. Test: npm test
+8. Seed database: apply db/schema.sql and db/seed.sql
 
 ## Data policy
 

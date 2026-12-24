@@ -19,7 +19,8 @@ A property website loads too slowly, performs excessive database queries, serves
 - A sold property must disappear from active listings within 10 seconds
 - A changed but still available property must display its updated details within 10 seconds
 - Responsive, device-appropriate images are served
-- Verification scripts cover listings query and cache invalidation (automated Jest tests pending)
+- PATCH /api/properties/[id] updates property fields with validation
+- Jest regression tests cover property service cache invalidation behavior
 
 ## Non-functional requirements
 
@@ -28,7 +29,7 @@ A property website loads too slowly, performs excessive database queries, serves
 - Performance: changed property details displayed within 10 seconds
 - Database: ~1 query for 40 flats
 - Data: synthetic property data only, no real client or personal data
-- Stack: Next.js, React, TypeScript, Node.js, PostgreSQL, Redis
+- Stack: Next.js, React, TypeScript, Node.js, PostgreSQL, Redis, Jest
 
 ## Acceptance criteria
 
@@ -37,5 +38,5 @@ A property website loads too slowly, performs excessive database queries, serves
 - Sold property removed from active listings within 10 seconds
 - Changed property details displayed within 10 seconds
 - Images responsive to device size
-- Verification scripts cover listings query and cache invalidation (Jest not configured)
+- Jest regression tests pass for property service cache invalidation (9 tests)
 - Only synthetic data used

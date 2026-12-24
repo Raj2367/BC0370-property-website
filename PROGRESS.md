@@ -11,7 +11,7 @@
 | 5. Listings page with N+1 fix | DONE |
 | 6. Images | DONE |
 | 7. Cache invalidation | DONE |
-| 8. Tests and measurements | PARTIAL |
+| 8. Tests and measurements | DONE |
 
 ### Milestone 1 — Documentation and repository initialization
 DONE. Documentation and repository initialization committed and pushed.
@@ -43,7 +43,10 @@ DONE. Eight WebP assets integrated via next/image with responsive sizes.
 DONE. updatePropertyStatus with SCAN-based invalidation; same-status no-op; Redis failure handling.
 
 ### Milestone 8 — Tests and measurements
-PARTIAL.
+DONE.
 - Verification scripts (baseline-n-plus-one, test-cache-invalidation, test-property-cache, test-property-repository, test-db-connection, test-redis-connection) implemented and run against local Docker services.
 - performance-results.md recorded with measured database, cache, invalidation, and image results.
-- Automated Jest tests not configured (no test script, no Jest dependency).
+- Jest configured with npm test script; ts-jest transform and Node test environment.
+- 9 Jest regression tests pass (property-service.test.ts): sold-flat disappearance after cache invalidation, price/title/status-change invalidation, nonexistent property no invalidation, unchanged values no invalidation, Redis failure preserves DB update, updatePropertyStatus delegation, cache hit avoids DB query.
+- Lint, TypeScript typecheck, and production build all pass.
+- Limitations: Jest tests mock PostgreSQL and Redis; no real-database integration tests. No frontend UI calls PATCH /api/properties/[id]. Already-open listing pages do not auto-refresh. Browser page-load target under 2.5s unverified.
