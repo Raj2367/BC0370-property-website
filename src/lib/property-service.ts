@@ -1,5 +1,11 @@
 import { redis } from "./redis";
-import { getAvailableProperties, getPropertyById, updatePropertyStatus as updatePropertyStatusInDb, Property } from "./property-repository";
+import {
+  getAvailableProperties,
+  getPropertyById,
+  updateProperty as updatePropertyInDb,
+  Property,
+  PropertyUpdate,
+} from "./property-repository";
 
 // TTL of 8 seconds leaves a safety margin below the assignment's 10-second
 // freshness requirement for sold/changed properties.
@@ -91,24 +97,40 @@ export async function getCachedAvailableProperties(limit = 40): Promise<Property
   return properties;
 }
 
+export async function updateProperty(
+  id: string,
+  updates: PropertyUpdate
+): Promise<Property | null> {
+  const before = await getPropertyById(id);
+  if (!before) return null;
+
+  const updated = await updatePropertyInDb(id, updates);
+  if (!updated) return null;
+
+  const changed = Object.keys(updates).some((key) => {
+    const k = key as keyof PropertyUpdate;
+    if (updates[k] === undefined) return false;
+    const beforeVal = before[k as keyof Property];
+    const afterVal = updated[k as keyof Property];
+    if (k === "price") return Number(beforeVal) !== Number(afterVal);
+    if (beforeVal == null || afterVal == null) return beforeVal !== afterVal;
+    return String(beforeVal) !== String(afterVal);
+  });
+
+  if (changed) {
+    try {
+      await invalidateAvailablePropertiesCache();
+    } catch (err) {
+      console.error("Cache invalidation failed after property update:", err);
+    }
+  }
+
+  return updated;
+}
+
 export async function updatePropertyStatus(
   id: string,
   newStatus: "available" | "sold"
 ): Promise<Property | null> {
-  const current = await getPropertyById(id);
-  if (!current) return null;
-
-  if (current.status === newStatus) {
-    return current;
-  }
-
-  const updated = await updatePropertyStatusInDb(id, newStatus);
-
-  try {
-    await invalidateAvailablePropertiesCache();
-  } catch (err) {
-    console.error("Cache invalidation failed after property status update:", err);
-  }
-
-  return updated;
+  return updateProperty(id, { status: newStatus });
 }
